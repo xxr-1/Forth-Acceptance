@@ -1,0 +1,380 @@
+C251 COMPILER V5.60.0,  OLED                                                               17/07/26  16:41:45  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE OLED
+OBJECT MODULE PLACED IN .\out_file\OLED.obj
+COMPILER INVOKED BY: C:\keil_v5\C251\C251\BIN\C251.EXE OLED.c LARGE NOALIAS WARNINGLEVEL(3) OPTIMIZE(0,SIZE) BROWSE INCD
+                    -IR(..\..\libraries\zf_common;..\..\libraries\zf_components;..\..\libraries\zf_device;..\..\libraries\zf_driver;..\user;.
+                    -.\code) DEBUG PRINT(.\out_file\OLED.lst) TABS(2) OBJECT(.\out_file\OLED.obj) 
+
+stmt  level    source
+
+    1          #include "OLED.h"
+    2          #include "OLED_font.h"
+    3          #include "SPI.h"
+    4          
+    5          //-------------------------------------------------------------------------------------------------------
+             -------------
+    6          // 函数简介     OLED 发送一个字节（SPI 封装）
+    7          // 参数说明     Byte    要发送的数据
+    8          // 参数说明     cmd     命令/数据选择: OLED_CMD(0) = 命令, OLED_DATA(1) = 数据
+    9          // 返回参数     void
+   10          //-------------------------------------------------------------------------------------------------------
+             -------------
+   11          void OLED_SendByte(unsigned char Byte, unsigned char cmd)
+   12          {
+   13   1          SPI_SendByte(Byte, cmd);
+   14   1      }
+   15          
+   16          //-------------------------------------------------------------------------------------------------------
+             -------------
+   17          // 函数简介     OLED 设置光标位置
+   18          // 参数说明     Line    行号 (1~8)
+   19          // 参数说明     Column  列号 (1~128)
+   20          // 返回参数     void
+   21          //-------------------------------------------------------------------------------------------------------
+             -------------
+   22          void OLED_SetCursor(unsigned char Line, unsigned char Column)
+   23          {
+   24   1          OLED_SendByte(0xB0 | (Line & 0x07), OLED_CMD);
+   25   1          OLED_SendByte(0x10 | ((Column >> 4) & 0x0F), OLED_CMD);
+   26   1          OLED_SendByte(Column & 0x0F, OLED_CMD);
+   27   1      }
+   28          
+   29          //-------------------------------------------------------------------------------------------------------
+             -------------
+   30          // 函数简介     OLED 显示一个点
+   31          // 参数说明     y   纵坐标 (1~64)
+   32          // 参数说明     x   横坐标 (1~128)
+   33          // 返回参数     void
+   34          //-------------------------------------------------------------------------------------------------------
+             -------------
+   35          void OLED_ShowDot(unsigned char y, unsigned char x)
+   36          {
+   37   1          unsigned char y_1, y_2;
+   38   1          y_1 = (y - 1) / 8;
+   39   1          y_2 = (y - 1) % 8;
+   40   1          OLED_SetCursor(y_1, (unsigned char)(x - 1));
+   41   1          OLED_SendByte(0x01 << y_2, OLED_DATA);
+   42   1      }
+   43          
+   44          //-------------------------------------------------------------------------------------------------------
+             -------------
+   45          // 函数简介     OLED 清除一个点
+   46          // 参数说明     y   纵坐标 (1~64)
+   47          // 参数说明     x   横坐标 (1~128)
+   48          // 返回参数     void
+   49          //-------------------------------------------------------------------------------------------------------
+             -------------
+C251 COMPILER V5.60.0,  OLED                                                               17/07/26  16:41:45  PAGE 2   
+
+   50          void OLED_DotClear(unsigned char y, unsigned char x)
+   51          {
+   52   1          unsigned char y_1;
+   53   1          y_1 = (y - 1) / 8;
+   54   1          OLED_SetCursor(y_1, x - 1);
+   55   1          OLED_SendByte(0, OLED_DATA);
+   56   1      }
+   57          
+   58          //-------------------------------------------------------------------------------------------------------
+             -------------
+   59          // 函数简介     OLED 显示一个 6x8 字符
+   60          // 参数说明     Line    行号 (1~8)
+   61          // 参数说明     Column  列号 (1~21)
+   62          // 参数说明     Char    要显示的 ASCII 字符
+   63          // 返回参数     void
+   64          //-------------------------------------------------------------------------------------------------------
+             -------------
+   65          void OLED_ShowChar(unsigned char Line, unsigned char Column, unsigned char Char)
+   66          {
+   67   1          unsigned char i;
+   68   1          OLED_SetCursor(Line - 1, (Column - 1) * 6);
+   69   1          for (i = 0; i < 6; i++)
+   70   1          {
+   71   2              OLED_SendByte(asc2_0806[Char - ' '][i], OLED_DATA);
+   72   2          }
+   73   1      }
+   74          
+   75          //-------------------------------------------------------------------------------------------------------
+             -------------
+   76          // 函数简介     OLED 显示字符串
+   77          // 参数说明     Line    行号 (1~8)
+   78          // 参数说明     Column  起始列号 (1~21)
+   79          // 参数说明     String  字符串指针
+   80          // 返回参数     void
+   81          //-------------------------------------------------------------------------------------------------------
+             -------------
+   82          void OLED_ShowString(unsigned char Line, unsigned char Column, char *String)
+   83          {
+   84   1          unsigned char i;
+   85   1          for (i = 0; String[i] != '\0' && i <= 20 - Column + 1; i++)
+   86   1          {
+   87   2              OLED_ShowChar(Line, Column + i, String[i]);
+   88   2          }
+   89   1      }
+   90          
+   91          //-------------------------------------------------------------------------------------------------------
+             -------------
+   92          // 函数简介     OLED 显示长字符串 (支持自动换行)
+   93          // 参数说明     Line    起始行号 (1~8)
+   94          // 参数说明     Column  起始列号 (1~21)
+   95          // 参数说明     String  字符串指针
+   96          // 返回参数     void
+   97          //-------------------------------------------------------------------------------------------------------
+             -------------
+   98          void OLED_ShowLongString(unsigned char Line, unsigned char Column, char *String)
+   99          {
+  100   1          unsigned char i;
+  101   1          for (i = 0; String[i] != '\0'; i++)
+  102   1          {
+  103   2              if (i == 0)
+  104   2              {
+  105   3                  OLED_ShowString(Line, Column, String);
+  106   3              }
+  107   2              else if (i == 21)
+  108   2              {
+  109   3                  OLED_ShowString(Line + 1, 1, String + 21);
+C251 COMPILER V5.60.0,  OLED                                                               17/07/26  16:41:45  PAGE 3   
+
+  110   3              }
+  111   2              else if (i == 42)
+  112   2              {
+  113   3                  OLED_ShowString(Line + 2, 1, String + 42);
+  114   3              }
+  115   2          }
+  116   1      }
+  117          
+  118          //-------------------------------------------------------------------------------------------------------
+             -------------
+  119          // 函数简介     计算 x 的 y 次方
+  120          // 参数说明     x   底数
+  121          // 参数说明     y   指数
+  122          // 返回参数     long 计算结果
+  123          //-------------------------------------------------------------------------------------------------------
+             -------------
+  124          long OLED_Pow(unsigned char x, unsigned char y)
+  125          {
+  126   1          unsigned char i;
+  127   1          long Num = 1;
+  128   1          for (i = 0; i < y; i++)
+  129   1          {
+  130   2              Num *= x;
+  131   2          }
+  132   1          return Num;
+  133   1      }
+  134          
+  135          //-------------------------------------------------------------------------------------------------------
+             -------------
+  136          // 函数简介     OLED 显示无符号整数
+  137          // 参数说明     Line    行号 (1~8)
+  138          // 参数说明     Column  起始列号 (1~21)
+  139          // 参数说明     Num     要显示的数值
+  140          // 返回参数     void
+  141          //-------------------------------------------------------------------------------------------------------
+             -------------
+  142          void OLED_ShowUnsignedNum(unsigned char Line, unsigned char Column, int Num)
+  143          {
+  144   1          unsigned char Long = 0;
+  145   1          unsigned char i;
+  146   1          if (Num == 0)
+  147   1              Long = 1;
+  148   1          else
+  149   1          {
+  150   2              while (OLED_Pow(10, Long) <= Num)
+  151   2              {
+  152   3                  Long++;
+  153   3              }
+  154   2          }
+  155   1          for (i = 0; i < Long; i++)
+  156   1          {
+  157   2              OLED_ShowChar(Line, Column + i, Num / OLED_Pow(10, Long - i - 1) % 10 + '0');
+  158   2          }
+  159   1      }
+  160          
+  161          //-------------------------------------------------------------------------------------------------------
+             -------------
+  162          // 函数简介     OLED 显示有符号整数 (带 ± 号)
+  163          // 参数说明     Line    行号 (1~8)
+  164          // 参数说明     Column  起始列号 (1~21)
+  165          // 参数说明     Num     要显示的数值
+  166          // 返回参数     void
+  167          //-------------------------------------------------------------------------------------------------------
+             -------------
+  168          void OLED_ShowNum(unsigned char Line, unsigned char Column, int Num)
+  169          {
+C251 COMPILER V5.60.0,  OLED                                                               17/07/26  16:41:45  PAGE 4   
+
+  170   1          unsigned char Long = 0;
+  171   1          unsigned char i;
+  172   1          unsigned char Num_sign = 1;
+  173   1          if (Num < 0)
+  174   1          {
+  175   2              Num = -Num;
+  176   2              Num_sign = 0;
+  177   2          }
+  178   1          if (Num == 0)
+  179   1              Long = 1;
+  180   1          else
+  181   1          {
+  182   2              while (OLED_Pow(10, Long) <= Num)
+  183   2              {
+  184   3                  Long++;
+  185   3              }
+  186   2          }
+  187   1          if (Num_sign == 0)
+  188   1              OLED_ShowChar(Line, Column, '-');
+  189   1          else
+  190   1              OLED_ShowChar(Line, Column, '+');
+  191   1          for (i = 0; i < Long; i++)
+  192   1          {
+  193   2              OLED_ShowChar(Line, Column + i + 1, Num / OLED_Pow(10, Long - i - 1) % 10 + '0');
+  194   2          }
+  195   1      }
+  196          
+  197          //-------------------------------------------------------------------------------------------------------
+             -------------
+  198          // 函数简介     OLED 显示浮点数
+  199          // 参数说明     Line      行号 (1~8)
+  200          // 参数说明     Column    起始列号 (1~21)
+  201          // 参数说明     Float     要显示的浮点数
+  202          // 参数说明     Length1   整数部分位数
+  203          // 参数说明     Length2   小数部分位数
+  204          // 返回参数     void
+  205          //-------------------------------------------------------------------------------------------------------
+             -------------
+  206          void OLED_ShowFloat(unsigned char Line, unsigned char Column, float Float, unsigned char Length1, unsigne
+             -d char Length2)
+  207          {
+  208   1          unsigned char Float_Sign = 1;
+  209   1          int Float_f;
+  210   1          int Float_i;
+  211   1          if (Float < 0)
+  212   1          {
+  213   2              Float = -Float;
+  214   2              Float_Sign = 0;
+  215   2          }
+  216   1          Float_i = (int)Float;
+  217   1          Float_f = (Float - Float_i) * OLED_Pow(10, Length2) + 0.5f;
+  218   1          if (Float_f >= OLED_Pow(10, Length2))
+  219   1          {
+  220   2              Float_i += 1;
+  221   2              Float_f -= OLED_Pow(10, Length2);
+  222   2          }
+  223   1          if (Float_Sign == 0)
+  224   1              OLED_ShowChar(Line, Column, '-');
+  225   1          else
+  226   1              OLED_ShowChar(Line, Column, '+');
+  227   1      
+  228   1          OLED_ShowUnsignedNum(Line, Column + 1, Float_i);
+  229   1          OLED_ShowChar(Line, Column + 1 + Length1, '.');
+  230   1          OLED_ShowUnsignedNum(Line, Column + 2 + Length1, Float_f);
+  231   1      }
+  232          
+C251 COMPILER V5.60.0,  OLED                                                               17/07/26  16:41:45  PAGE 5   
+
+  233          //-------------------------------------------------------------------------------------------------------
+             -------------
+  234          // 函数简介     OLED 清屏
+  235          // 参数说明     void
+  236          // 返回参数     void
+  237          //-------------------------------------------------------------------------------------------------------
+             -------------
+  238          void OLED_Clear(void)
+  239          {
+  240   1          unsigned char i, j;
+  241   1          for (i = 0; i < 8; i++)
+  242   1          {
+  243   2              OLED_SetCursor(i, 0);
+  244   2              for (j = 0; j < 128; j++)
+  245   2              {
+  246   3                  SPI_SendByte(0x00, OLED_DATA);
+  247   3              }
+  248   2          }
+  249   1      }
+  250          
+  251          //-------------------------------------------------------------------------------------------------------
+             -------------
+  252          // 函数简介     OLED 全屏刷新 (清屏重绘，由应用层填充显示逻辑)
+  253          // 参数说明     void
+  254          // 返回参数     void
+  255          //-------------------------------------------------------------------------------------------------------
+             -------------
+  256          void OLED_RefreshAll(void)
+  257          {
+  258   1          OLED_Clear();
+  259   1          // 用户在此处添加需要刷新的显示内容
+  260   1      }
+  261          
+  262          //-------------------------------------------------------------------------------------------------------
+             -------------
+  263          // 函数简介     OLED 初始化 (SSD1306 软件 SPI)
+  264          // 参数说明     void
+  265          // 返回参数     void
+  266          //-------------------------------------------------------------------------------------------------------
+             -------------
+  267          void OLED_Init(void)
+  268          {
+  269   1          SPI0_Init();     // 先初始化 GPIO 为推挽输出
+  270   1      
+  271   1          // 硬件复位 SSD1306
+  272   1          gpio_low(OLED_SPI_RES);
+  273   1          system_delay_ms(10);
+  274   1          gpio_high(OLED_SPI_RES);
+  275   1      
+  276   1          // SSD1306 初始化序列
+  277   1          SPI_SendByte(0xAE, OLED_CMD);   // display off
+  278   1          SPI_SendByte(0x00, OLED_CMD);   // set low column
+  279   1          SPI_SendByte(0x10, OLED_CMD);   // set high column
+  280   1          SPI_SendByte(0x40, OLED_CMD);   // set start line
+  281   1          SPI_SendByte(0x81, OLED_CMD);   // set contrast
+  282   1          SPI_SendByte(0xCF, OLED_CMD);   // contrast value
+  283   1          SPI_SendByte(0xA1, OLED_CMD);   // segment remap
+  284   1          SPI_SendByte(0xC8, OLED_CMD);   // COM scan direction
+  285   1          SPI_SendByte(0xA6, OLED_CMD);   // normal display
+  286   1          SPI_SendByte(0xA8, OLED_CMD);   // multiplex
+  287   1          SPI_SendByte(0x3F, OLED_CMD);   // duty = 1/64
+  288   1          SPI_SendByte(0xD3, OLED_CMD);   // display offset
+  289   1          SPI_SendByte(0x00, OLED_CMD);   // no offset
+  290   1          SPI_SendByte(0xD5, OLED_CMD);   // osc divide
+  291   1          SPI_SendByte(0x80, OLED_CMD);
+  292   1          SPI_SendByte(0xD9, OLED_CMD);   // pre-charge
+C251 COMPILER V5.60.0,  OLED                                                               17/07/26  16:41:45  PAGE 6   
+
+  293   1          SPI_SendByte(0xF1, OLED_CMD);
+  294   1          SPI_SendByte(0xDA, OLED_CMD);   // COM pins
+  295   1          SPI_SendByte(0x12, OLED_CMD);
+  296   1          SPI_SendByte(0xDB, OLED_CMD);   // VCOMH
+  297   1          SPI_SendByte(0x40, OLED_CMD);
+  298   1          SPI_SendByte(0x20, OLED_CMD);   // addressing mode
+  299   1          SPI_SendByte(0x02, OLED_CMD);
+  300   1          SPI_SendByte(0x8D, OLED_CMD);   // charge pump
+  301   1          SPI_SendByte(0x14, OLED_CMD);
+  302   1          SPI_SendByte(0xA4, OLED_CMD);   // display all on resume
+  303   1          SPI_SendByte(0xA6, OLED_CMD);   // normal display
+  304   1          OLED_Clear();
+  305   1          SPI_SendByte(0xAF, OLED_CMD);   // display ON
+  306   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =      2517     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =        64     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

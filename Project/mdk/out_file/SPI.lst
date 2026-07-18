@@ -1,0 +1,88 @@
+C251 COMPILER V5.60.0,  SPI                                                                17/07/26  16:09:36  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE SPI
+OBJECT MODULE PLACED IN .\out_file\SPI.obj
+COMPILER INVOKED BY: C:\keil_v5\C251\C251\BIN\C251.EXE SPI.c LARGE NOALIAS WARNINGLEVEL(3) OPTIMIZE(0,SIZE) BROWSE INCDI
+                    -R(..\..\libraries\zf_common;..\..\libraries\zf_components;..\..\libraries\zf_device;..\..\libraries\zf_driver;..\user;..
+                    -\code) DEBUG PRINT(.\out_file\SPI.lst) TABS(2) OBJECT(.\out_file\SPI.obj) 
+
+stmt  level    source
+
+    1          #include "SPI.h"
+    2          
+    3          //-------------------------------------------------------------------------------------------------------
+             -------------
+    4          // 函数简介     SPI 初始化，配置引脚为推挽输出
+    5          // 参数说明     void
+    6          // 返回参数     void
+    7          // 使用示例     SPI_Init();
+    8          //-------------------------------------------------------------------------------------------------------
+             -------------
+    9          void SPI0_Init(void)
+   10          {
+   11   1          gpio_init(OLED_SPI_SCL, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+   12   1          gpio_init(OLED_SPI_SDA, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+   13   1          gpio_init(OLED_SPI_RES, GPO, GPIO_HIGH, GPO_PUSH_PULL);
+   14   1          gpio_init(OLED_SPI_DC,  GPO, GPIO_LOW,  GPO_PUSH_PULL);
+   15   1          gpio_init(OLED_SPI_CS,  GPO, GPIO_HIGH, GPO_PUSH_PULL);
+   16   1      }
+   17          
+   18          //-------------------------------------------------------------------------------------------------------
+             -------------
+   19          // 函数简介     软件 SPI 发送一个字节
+   20          // 参数说明     Byte    要发送的数据
+   21          // 参数说明     cmd     命令/数据选择: OLED_CMD(0) = 命令, OLED_DATA(1) = 数据
+   22          // 返回参数     void
+   23          //-------------------------------------------------------------------------------------------------------
+             -------------
+   24          void SPI_SendByte(unsigned char Byte, unsigned char cmd)
+   25          {
+   26   1          unsigned char i;
+   27   1      
+   28   1          gpio_low(OLED_SPI_CS);              // CS 拉低，选中从机
+   29   1      
+   30   1          if (cmd)
+   31   1              gpio_high(OLED_SPI_DC);         // DC = 1 表示数据
+   32   1          else
+   33   1              gpio_low(OLED_SPI_DC);          // DC = 0 表示命令
+   34   1      
+   35   1          for (i = 0; i < 8; i++)
+   36   1          {
+   37   2              gpio_low(OLED_SPI_SCL);         // SCL 低
+   38   2              if (Byte & (0x80 >> i))
+   39   2                  gpio_high(OLED_SPI_SDA);    // MOSI = 1
+   40   2              else
+   41   2                  gpio_low(OLED_SPI_SDA);     // MOSI = 0
+   42   2              gpio_high(OLED_SPI_SCL);        // SCL 上升沿锁存数据
+   43   2          }
+   44   1      
+   45   1          gpio_low(OLED_SPI_DC);              // DC 恢复低
+   46   1          gpio_high(OLED_SPI_CS);             // CS 拉高，释放从机
+   47   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =       244     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+C251 COMPILER V5.60.0,  SPI                                                                17/07/26  16:09:36  PAGE 2   
+
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =         3     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

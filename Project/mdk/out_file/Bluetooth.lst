@@ -1,0 +1,36 @@
+C251 COMPILER V5.60.0,  Bluetooth                                                          17/07/26  13:52:31  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Bluetooth
+OBJECT MODULE PLACED IN .\out_file\Bluetooth.obj
+COMPILER INVOKED BY: C:\keil_v5\C251\C251\BIN\C251.EXE Bluetooth.c LARGE NOALIAS WARNINGLEVEL(3) OPTIMIZE(0,SIZE) BROWSE
+                    - INCDIR(..\..\libraries\zf_common;..\..\libraries\zf_components;..\..\libraries\zf_device;..\..\libraries\zf_driver;..\u
+                    -ser;..\code) DEBUG PRINT(.\out_file\Bluetooth.lst) TABS(2) OBJECT(.\out_file\Bluetooth.obj) 
+
+stmt  level    source
+
+*** WARNING C38 IN LINE 1 OF Bluetooth.c: empty translation unit
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =    ------     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =    ------     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)

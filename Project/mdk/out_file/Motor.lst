@@ -1,0 +1,146 @@
+C251 COMPILER V5.60.0,  Motor                                                              17/07/26  18:38:55  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Motor
+OBJECT MODULE PLACED IN .\out_file\Motor.obj
+COMPILER INVOKED BY: C:\keil_v5\C251\C251\BIN\C251.EXE Motor.c LARGE NOALIAS WARNINGLEVEL(3) OPTIMIZE(0,SIZE) BROWSE INC
+                    -DIR(..\..\libraries\zf_common;..\..\libraries\zf_components;..\..\libraries\zf_device;..\..\libraries\zf_driver;..\user;
+                    -..\code) DEBUG PRINT(.\out_file\Motor.lst) TABS(2) OBJECT(.\out_file\Motor.obj) 
+
+stmt  level    source
+
+    1          #include "zf_common_headfile.h"
+    2          #include "Motor.h"
+    3          
+    4          //-------------------------------------------------------------------------------------------------------
+             -------------
+    5          // 函数简介     电机初始化，配置4路PWM（互补正反转控制，占空比0-10000对应0-100
+             -%）
+    6          // 参数说明     void
+    7          // 返回参数     void
+    8          // 使用示例     Motor_Init();
+    9          // 备注信息     PWMA三路(P11/P14/P13)共用同一频率，PWMB一路(P02)独立频率
+   10          //              全部初始化为 10kHz, 占空比0
+   11          //-------------------------------------------------------------------------------------------------------
+             -------------
+   12          void Motor_Init(void)
+   13          {
+   14   1          // 右电机正转引脚 P02 -> PWMB_CH3
+   15   1          pwm_init(MOTOR_RIGHT_P, MOTOR_PWM_FREQ, 0);
+   16   1      
+   17   1          // 右电机反转引脚 P11 -> PWMA_CH1N（与下面PWMA通道共用频率，freq参数以最后一�
+             -��为准）
+   18   1          pwm_init(MOTOR_RIGHT_N, MOTOR_PWM_FREQ, 0);
+   19   1      
+   20   1          // 左电机正转引脚 P14 -> PWMA_CH3P
+   21   1          pwm_init(MOTOR_LEFT_P,  MOTOR_PWM_FREQ, 0);
+   22   1      
+   23   1          // 左电机反转引脚 P13 -> PWMA_CH2N
+   24   1          pwm_init(MOTOR_LEFT_N,  MOTOR_PWM_FREQ, 0);
+   25   1      }
+   26          
+   27          //-------------------------------------------------------------------------------------------------------
+             -------------
+   28          // 函数简介     右电机占空比设置（互补正反转）
+   29          // 参数说明     duty  占空比 -100 ~ +100
+   30          //                    正数(1~100)  = 正转: P02输出PWM, P11输出0
+   31          //                    负数(-1~-100)= 反转: P02输出0, P11输出PWM
+   32          //                    0            = 刹车: 两路均输出0
+   33          // 返回参数     void
+   34          // 使用示例     Motor_Right_Set(50);   // 右电机正转 50% 占空比
+   35          //              Motor_Right_Set(-80);  // 右电机反转 80% 占空比
+   36          //              Motor_Right_Set(0);    // 右电机制动
+   37          //-------------------------------------------------------------------------------------------------------
+             -------------
+   38          void Motor_Right_Set(int16 duty)
+   39          {
+   40   1          uint32 abs_duty;
+   41   1      
+   42   1          if (duty > 0)
+   43   1          {
+   44   2              // 正转: P02 PWM, P11 = 0
+   45   2              abs_duty = (uint32)duty * (PWM_DUTY_MAX / 100);
+   46   2              pwm_set_duty(MOTOR_RIGHT_P, abs_duty);
+   47   2              pwm_set_duty(MOTOR_RIGHT_N, 0);
+   48   2          }
+   49   1          else if (duty < 0)
+   50   1          {
+   51   2              // 反转: P02 = 0, P11 PWM
+C251 COMPILER V5.60.0,  Motor                                                              17/07/26  18:38:55  PAGE 2   
+
+   52   2              abs_duty = (uint32)(-duty) * (PWM_DUTY_MAX / 100);
+   53   2              pwm_set_duty(MOTOR_RIGHT_P, 0);
+   54   2              pwm_set_duty(MOTOR_RIGHT_N, abs_duty);
+   55   2          }
+   56   1          else
+   57   1          {
+   58   2              // 刹车: 两路均输出0
+   59   2              pwm_set_duty(MOTOR_RIGHT_P, 0);
+   60   2              pwm_set_duty(MOTOR_RIGHT_N, 0);
+   61   2          }
+   62   1      }
+   63          
+   64          //-------------------------------------------------------------------------------------------------------
+             -------------
+   65          // 函数简介     左电机占空比设置（互补正反转）
+   66          // 参数说明     duty  占空比 -100 ~ +100
+   67          //                    正数(1~100)  = 正转: P14输出PWM, P13输出0
+   68          //                    负数(-1~-100)= 反转: P14输出0, P13输出PWM
+   69          //                    0            = 刹车: 两路均输出0
+   70          // 返回参数     void
+   71          // 使用示例     Motor_Left_Set(50);   // 左电机正转 50% 占空比
+   72          //              Motor_Left_Set(-80);  // 左电机反转 80% 占空比
+   73          //              Motor_Left_Set(0);    // 左电机制动
+   74          //-------------------------------------------------------------------------------------------------------
+             -------------
+   75          void Motor_Left_Set(int16 duty)
+   76          {
+   77   1          uint32 abs_duty;
+   78   1      
+   79   1          if (duty > 0)
+   80   1          {
+   81   2              // 正转: P14 PWM, P13 = 0
+   82   2              abs_duty = (uint32)duty * (PWM_DUTY_MAX / 100);
+   83   2              pwm_set_duty(MOTOR_LEFT_P, abs_duty);
+   84   2              pwm_set_duty(MOTOR_LEFT_N, 0);
+   85   2          }
+   86   1          else if (duty < 0)
+   87   1          {
+   88   2              // 反转: P14 = 0, P13 PWM
+   89   2              abs_duty = (uint32)(-duty) * (PWM_DUTY_MAX / 100);
+   90   2              pwm_set_duty(MOTOR_LEFT_P, 0);
+   91   2              pwm_set_duty(MOTOR_LEFT_N, abs_duty);
+   92   2          }
+   93   1          else
+   94   1          {
+   95   2              // 刹车: 两路均输出0
+   96   2              pwm_set_duty(MOTOR_LEFT_P, 0);
+   97   2              pwm_set_duty(MOTOR_LEFT_N, 0);
+   98   2          }
+   99   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =       423     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =        12     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+C251 COMPILER V5.60.0,  Motor                                                              17/07/26  18:38:55  PAGE 3   
+
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+  hconst size          =    ------     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,76 @@
+C251 COMPILER V5.60.0,  Time                                                               17/07/26  18:40:26  PAGE 1   
+
+
+C251 COMPILER V5.60.0, COMPILATION OF MODULE Time
+OBJECT MODULE PLACED IN .\out_file\Time.obj
+COMPILER INVOKED BY: C:\keil_v5\C251\C251\BIN\C251.EXE Time.c LARGE NOALIAS WARNINGLEVEL(3) OPTIMIZE(0,SIZE) BROWSE INCD
+                    -IR(..\..\libraries\zf_common;..\..\libraries\zf_components;..\..\libraries\zf_device;..\..\libraries\zf_driver;..\user;.
+                    -.\code) DEBUG PRINT(.\out_file\Time.lst) TABS(2) OBJECT(.\out_file\Time.obj) 
+
+stmt  level    source
+
+    1          #include <STC32G.H>
+    2          #include "zf_common_headfile.h"
+    3          #include "Time.h"
+    4          volatile unsigned char Time_sign=0;
+    5          uint32 time_count = 0;
+    6          
+    7          //-------------------------------------------------------------------------------------------------------
+             -------------
+    8          // 函数简介     TIM0 PIT 中断回调函数，每1ms触发一次
+    9          // 参数说明     void
+   10          // 返回参数     void
+   11          // 备注信息     由 isr.c 中的 TM0_IRQHandler 调用
+   12          //-------------------------------------------------------------------------------------------------------
+             -------------
+   13          static void Time_IRQHandler(void)
+   14          {
+   15   1          time_count++;
+   16   1        if(time_count>=3000)
+   17   1        {
+   18   2          time_count=0;
+   19   2          Time_sign=1-Time_sign;
+   20   2          
+   21   2        }
+   22   1      }
+   23          
+   24          //-------------------------------------------------------------------------------------------------------
+             -------------
+   25          // 函数简介     Time 模块初始化，配置 1ms 周期定时器
+   26          // 参数说明     void
+   27          // 返回参数     void
+   28          // 使用示例     Time_Init();
+   29          // 备注信息     使用 TIM0 作为 PIT，周期 1ms，中断回调赋值给 tim0_irq_handler
+   30          //-------------------------------------------------------------------------------------------------------
+             -------------
+   31          void Time_Init(void)
+   32          {
+   33   1          pit_ms_init(TIM0_PIT, 1);               // 初始化 TIM0 作为 PIT，周期 1ms
+   34   1          tim0_irq_handler = Time_IRQHandler;     // 注册中断回调
+   35   1      }
+
+
+Module Information          Static   Overlayable
+------------------------------------------------
+  code size            =       107     ------
+  ecode size           =    ------     ------
+  data size            =    ------     ------
+  idata size           =    ------     ------
+  pdata size           =    ------     ------
+  xdata size           =         5     ------
+  xdata-const size     =    ------     ------
+  edata size           =    ------     ------
+  bit size             =    ------     ------
+  ebit size            =    ------     ------
+  bitaddressable size  =    ------     ------
+  ebitaddressable size =    ------     ------
+  far data size        =    ------     ------
+  huge data size       =    ------     ------
+  const size           =    ------     ------
+C251 COMPILER V5.60.0,  Time                                                               17/07/26  18:40:26  PAGE 2   
+
+  hconst size          =        15     ------
+End of Module Information.
+
+
+C251 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

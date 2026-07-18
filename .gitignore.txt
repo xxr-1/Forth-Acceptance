@@ -1,0 +1,39 @@
+# === Keil C251 项目 .gitignore ===
+
+# 个人配置文件
+*.uvopt
+*.uvgui.*
+*.uvguix.*
+
+# 调试器设置
+JLinkSettings.ini
+*.dbgconf
+
+# 编译输出目录（忽略任意深度的 Objects / Listings）
+**/Objects/
+**/Listings/
+
+# 编译中间文件
+*.obj
+*.lst
+*.m51
+*.lnp
+*.SBR
+*.crf
+*.dep
+*.plg
+*.build_log.htm
+*.iex
+*.bak
+*.ddk
+*.edk
+*.tmp
+*~
+
+# 系统杂项
+.DS_Store
+Thumbs.db
+
+# HEX 文件（按需决定是否忽略，建议忽略）
+*.hex
+# *.bin
